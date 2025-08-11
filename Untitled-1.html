@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Identity Integration</title>
+    <!-- Load Parallel SDK -->
+    <script src="https://app.parallelmarkets.com/sdk/v2/parallel.js"></script>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        #parallel-button {
+            background-color: #6e44ff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #parallel-button:hover {
+            background-color: #5a35d9;
+        }
+    </style>
+</head>
+<body>
+
+
+<!-- a space for messaging -->
+<div id="message"></div>
+
+<!-- any element with this class will get a button -->
+<div class="parallel-login-button"></div>
+
+<script src="https://app.parallelmarkets.com/sdk/v2/parallel.js"></script>
+<script>
+  // Initialize the Parallel SDK with config options.  This example uses our "demo" sandbox.
+  Parallel.init({ client_id: 'saurov.das@outlook.com', environment: 'demo', flow_type: 'overlay' })
+
+  // on success - user agreed to share status
+  function success(result) {
+    document.getElementById('message').innerHTML = 'Thanks for sharing your info.'
+    // You could also call Parallel.getProfile() to get the Parallel ID for the subject
+    // that just completed a flow - see the example below for more details
+  }
+
+  function failure(result) {
+    var msg = document.getElementById('message')
+    if (result.status == 'not_authorized') {
+      // the user denied access to their information
+      msg.innerHTML = 'Please consent to access to complete your onboarding.'
+    } else {
+      // there was an issue in the configuration / flow initiation process
+      console.error(result)
+      msg.innerHTML = 'Looks like there was an issue.'
+    }
+  }
+
+  Parallel.subscribeWithButton(success, failure)
+</script>
+
+</body>
+</html>

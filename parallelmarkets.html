@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Identity Integration</title>
+    <!-- Load Parallel SDK -->
+    <script src="https://app.parallelmarkets.com/sdk/v2/parallel.js"></script>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        #parallel-button {
+            background-color: #6e44ff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #parallel-button:hover {
+            background-color: #5a35d9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Parallel Identity Button -->
+    <button id="parallel-button">Verify My Identity</button>
+
+    <script>
+        // Initialize Parallel SDK
+        const parallel = new Parallel({
+            environment: 'demo',  // Use 'production' for live environment
+            flow_type: 'overlay',
+            // Replace with your actual client_id
+            client_id: 'YOUR_CLIENT_ID',
+        });
+
+        // Wait for SDK to be ready
+        parallel.ready(() => {
+            console.log('Parallel SDK ready');
+            
+            // Add click handler to the button
+            document.getElementById('parallel-button').addEventListener('click', () => {
+                // Open identity overlay
+                parallel.identity.open();
+            });
+        });
+
+        // Handle identity submission
+        parallel.on('identity.submitted', (identity) => {
+            console.log('Identity Information:');
+            console.log('----------------------');
+            console.log('Status:', identity.status);
+            console.log('Provider:', identity.provider);
+            console.log('ID:', identity.id);
+            
+            // Print all identity fields to console
+            if (identity.identity_fields) {
+                console.group('Identity Fields:');
+                for (const [key, value] of Object.entries(identity.identity_fields)) {
+                    console.log(`${key}:`, value);
+                }
+                console.groupEnd();
+            }
+        });
+
+        // Handle errors
+        parallel.on('identity.error', (error) => {
+            console.error('Parallel Error:', error);
+        });
+    </script>
+</body>
+</html>
